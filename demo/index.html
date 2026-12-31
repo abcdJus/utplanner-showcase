@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>UTPlanner · 학기별 과목 배치</title>
+<style>
+:root{--teal:#09634f;--ink:#103634;--muted:#546c69;--mint:#95f3cb;--line:#dae6e1;--paper:#f5f8f6;--warn:#894009;--peach:#ffdfac;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;font-weight:650;color:inherit;background:transparent;cursor:pointer;border:0;padding:0}
+button:focus-visible,input:focus-visible+span{outline:3px solid #0b78dc;outline-offset:3px}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none;vertical-align:middle}
+p,h1,h2,h3,ul{margin:0}
+.wrap{width:min(1110px,92%);margin:auto}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+header{background:#fff;border-bottom:1px solid var(--line)}
+nav{min-height:72px}
+.wordmark{font-size:21px;letter-spacing:-.03em;font-weight:770}
+.wordmark svg{width:35px;height:35px}
+.lang{padding:3px;background:#eaf2ee;border-radius:11px}
+.lang button{padding:7px 11px;border-radius:8px;font-size:13px;color:var(--muted)}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #10363418}
+.intro{margin:clamp(26px,4vw,45px) 0 25px}
+.eyebrow{font-size:12px;color:var(--teal);text-transform:uppercase;letter-spacing:.13em;font-weight:750}
+h1{font-size:clamp(28px,3.4vw,41px);font-weight:740;line-height:1.25;letter-spacing:-.046em;margin:8px 0 10px}
+.intro p:last-child{font-size:16px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.63fr 1fr;gap:19px}
+.planner,.results,.options{border-radius:20px;padding:25px 27px}
+.planner,.options{background:#fff;border:1px solid var(--line)}
+h2{font-size:20px;letter-spacing:-.025em;line-height:1.3}
+#reset{padding:7px 12px;border-radius:10px;font-size:13px;border:1px solid var(--line)}
+#reset:hover,#next:hover{background:var(--paper)}
+#reset svg{width:15px;height:15px}
+.help{font-size:13px;color:var(--muted);margin-top:5px}
+table{border-collapse:collapse;width:100%;margin-top:18px;table-layout:fixed;font-variant-numeric:tabular-nums}
+th,td{text-align:center;padding:9px 4px}
+th:first-child{width:39%;text-align:left;padding-left:0}
+thead{color:var(--muted);font-size:13px}
+thead th{font-weight:550}
+tbody tr,tfoot tr{border-top:1px solid #e6eee9}
+tbody th{font-size:15px;line-height:1.35;font-weight:650}
+tbody small{display:block;font-weight:450;color:var(--muted);font-size:12px;margin-top:4px}
+td label{cursor:pointer;position:relative;display:block}
+td label span,.locked,.empty{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:9px}
+td label span{font-size:16px;border:1px dashed #bed1cb;color:#667e77}
+td label:hover span{border-color:var(--teal);background:#edf8f3}
+td label input:checked+span{background:var(--teal);border:1px solid var(--teal);font-weight:700;color:white}
+td input{position:absolute;opacity:0;width:100%;height:100%;margin:0;inset:0;cursor:pointer}
+.locked{color:#305850;background:#e5efea;gap:5px;font-size:15px;font-weight:650}
+.locked svg{width:15px;height:15px}
+.empty{color:#82988f}
+tfoot th,tfoot td{font-size:14px;font-weight:650;padding-top:14px}
+.bar{height:6px;background:#e8efec;border-radius:8px;margin-top:8px;display:block;overflow:hidden}
+.bar i{display:block;height:100%;background:#399b7d;border-radius:8px}
+.over{color:var(--warn)}
+.over .bar i{background:#b45614}
+.results{background:#0c3535;color:#fff;display:flex;flex-direction:column}
+.results .caption{color:#bddbd2;font-size:13px;font-weight:550}
+#badge{padding:6px 10px;border-radius:20px;background:var(--peach);color:#653508;font-size:13px;font-weight:720}
+#badge.ok{background:var(--mint);color:#073e35}
+#verdict{font-size:23px;line-height:1.35;letter-spacing:-.02em;margin:18px 0 10px}
+ul{padding:0;list-style:none}
+li{display:flex;gap:11px;align-items:flex-start;border-top:1px solid #ffffff24;padding:12px 0}
+li strong{font-size:14px}
+li p{color:#c5e0da;font-size:13px;line-height:1.5;margin-top:2px}
+li svg{color:var(--mint);margin-top:3px}
+li.fail svg,li.fail strong{color:var(--peach)}
+.options{margin-top:18px;display:grid;grid-template-columns:minmax(140px,.8fr) 2.1fr auto;align-items:center;gap:25px}
+.options h2{font-size:18px}
+#position{color:var(--muted);font-size:13px;margin-top:4px}
+#suggestion{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+#suggestion div{padding-left:15px;border-left:1px solid var(--line)}
+#suggestion strong{font-size:12px;color:var(--muted);font-weight:600}
+#suggestion p{font-size:14px;font-weight:650;line-height:1.5}
+.actions button{padding:11px 15px;border-radius:10px;font-size:14px;white-space:nowrap}
+#next{border:1px solid #cadbd4}
+#apply{background:var(--teal);color:#fff}
+#apply:hover{background:#08483d}
+#apply:disabled{background:#e4eee8;color:#466660;cursor:default}
+footer{padding:20px 0 35px;font-size:13px;color:var(--muted)}
+@media(max-width:1010px){
+  .layout{grid-template-columns:1.4fr 1fr;gap:14px}
+  .planner,.results,.options{padding:20px}
+  .options{gap:15px}
+  .actions{flex-direction:column;align-items:stretch}
+}
+@media(max-width:800px){
+  .wrap{max-width:620px}
+  .layout,.options{grid-template-columns:1fr}
+  .options{margin-top:14px}
+  .actions{flex-direction:row}
+  .actions button{flex:1}
+  .intro p:last-child{font-size:15px}
+  #suggestion div{padding-left:9px}
+  .planner,.results,.options{padding:20px}
+  #verdict{font-size:20px;margin:14px 0}
+  li:last-child{padding-bottom:0}
+}
+@media(max-width:450px){
+  nav{min-height:64px}
+  .wordmark{font-size:18px;gap:7px}
+  .wordmark svg{width:30px;height:30px}
+  .lang button{padding:6px 7px}
+  .planner,.results,.options{padding:17px 14px}
+  h2{font-size:18px}
+  th,td{padding:8px 2px}
+  tbody th{font-size:14px}
+  td label span,.locked{font-size:14px}
+  .locked{gap:2px}
+  .locked svg{width:12px}
+  #suggestion{gap:7px}
+  #suggestion p{font-size:13px}
+  #reset{padding:8px 9px;gap:5px}
+  .actions button{padding:10px}
+}
+@media(forced-colors:active){td label input:checked+span{border:3px solid Highlight}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap row between" aria-label="Language">
+    <div class="wordmark row">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="#0c3535" stroke="none"/><path stroke="#95f3cb" d="M8 11h20M10 17h3m3 4h4m3 4h3"/></svg>
+      UTPlanner
+    </div>
+    <div class="lang"><button data-lang="ko" lang="ko">한국어</button><button data-lang="en" lang="en">English</button></div>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <p class="eyebrow" data-copy="intro"></p>
+    <h1 data-copy="title"></h1>
+    <p data-copy="goal"></p>
+  </div>
+  <div class="layout">
+    <section class="planner" aria-labelledby="boardTitle">
+      <div class="row between">
+        <h2 id="boardTitle" data-copy="board"></h2>
+        <button id="reset" class="row"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg><span data-copy="reset"></span></button>
+      </div>
+      <p class="help" id="help" data-copy="help"></p>
+      <table aria-labelledby="boardTitle" aria-describedby="help">
+        <thead><tr><th scope="col" data-copy="course"></th><th scope="col"></th><th scope="col"></th><th scope="col"></th></tr></thead>
+        <tbody id="assignments"></tbody>
+        <tfoot><tr><th scope="row" data-copy="sum"></th><td></td><td></td><td></td></tr></tfoot>
+      </table>
+    </section>
+    <section class="results" aria-labelledby="verdict">
+      <div class="row between"><span class="caption" data-copy="checks"></span><span id="badge"></span></div>
+      <h2 id="verdict" role="status" aria-atomic="true"></h2>
+      <ul id="rules"></ul>
+    </section>
+  </div>
+  <section class="options" aria-labelledby="optionsTitle">
+    <div><h2 id="optionsTitle" data-copy="alternatives"></h2><p id="position"></p></div>
+    <div id="suggestion" aria-live="polite"></div>
+    <div class="actions row">
+      <button id="next" data-copy="next"></button>
+      <button id="apply"></button>
+    </div>
+  </section>
+</main>
+<footer class="wrap" data-copy="notice"></footer>
+<noscript>This offline demonstration requires JavaScript.</noscript>
+<script>
+const text = {
+  ko: {
+    intro:'가상 수강 계획 · 세 학기', title:'색채 스튜디오를 겨울에 들을 수 있을까요?',
+    goal:'렌즈 실험을 겨울로 옮겨 보세요. 학점 한도를 넘으면 소리 산책을 여름으로 옮겨 보세요.',
+    board:'학기별 배치', reset:'처음부터', help:'과목별로 열 하나를 선택하세요. 과목당 0.5학점, 학기당 최대 1.0학점입니다.',
+    course:'과목', sum:'학점 합계', terms:['가을','겨울','여름'],
+    names:['빛의 기초','색채 스튜디오','렌즈 실험','소리 산책'],
+    hints:['이수 완료 · 고정','빛의 기초 이수 필요','겨울·여름 개설','겨울·여름 개설'],
+    checks:'수강 조건', valid:'모두 충족', failed:n=>n+'개 조건 미충족',
+    verdict:'이대로 배치할 수 있습니다', rules:['선수과목','동시 수강','과목 개설','학점 한도'],
+    ok:['빛의 기초를 색채 스튜디오보다 먼저 이수했습니다.','렌즈 실험이 색채 스튜디오와 같은 학기이거나 그보다 앞섭니다.','모든 과목이 선택한 학기에 열립니다.','모든 학기가 1.0학점 이내입니다.'],
+    fail:['색채 스튜디오는 빛의 기초를 마친 다음 학기부터 들을 수 있습니다.','렌즈 실험을 색채 스튜디오와 같은 학기 또는 그보다 앞선 학기에 넣으세요.'],
+    problems:['선수과목을 먼저 이수하세요','렌즈 실험이 너무 늦습니다','개설 학기를 확인하세요','학점 한도를 초과했습니다'],
+    unavailable:n=>n.join(', ')+' 과목은 가을에 열리지 않습니다.',
+    excess:(term,total)=>term+' 학기 '+total+'학점으로 한도보다 '+(total-1).toFixed(1)+'학점 많습니다.',
+    alternatives:'가능한 계획', position:(i,n)=>n+'개 중 '+i+'번째', next:'다음 계획', apply:'계획 적용', applied:'현재 계획',
+    notice:'가상 과목과 예시 규칙으로 만든 독립 데모입니다. 실제 개설 정보나 수강 자격을 확인하지 않습니다. 입력 내용은 저장하거나 전송하지 않습니다.'
+  },
+  en: {
+    intro:'Fictional plan · Three terms', title:'Can you take Color studio in winter?',
+    goal:'Move Lens lab to winter. If that exceeds the credit limit, move Sound walk to summer.',
+    board:'Term planner', reset:'Reset', help:'Choose one column per course. Each course is worth 0.5 credit. The limit is 1.0 per term.',
+    course:'Course', sum:'Credits', terms:['Fall','Winter','Summer'],
+    names:['Light basics','Color studio','Lens lab','Sound walk'],
+    hints:['Completed · Fixed','Requires Light basics','Winter and summer','Winter and summer'],
+    checks:'Plan checks', valid:'All clear', failed:n=>n+(n===1?' unmet rule':' unmet rules'),
+    verdict:'This plan works', rules:['Prerequisite','Corequisite','Availability','Credit limit'],
+    ok:['Light basics comes before Color studio.','Lens lab is in the same term as Color studio or an earlier one.','Every course is offered in its selected term.','Every term is within the 1.0 credit limit.'],
+    fail:['Take Color studio in a term after completing Light basics.','Take Lens lab in the same term as Color studio or earlier.'],
+    problems:['Complete the prerequisite first','Lens lab comes too late','Check course availability','Too many credits in one term'],
+    unavailable:n=>n.join(' and ')+(n.length===1?' is':' are')+' unavailable in fall.',
+    excess:(term,total)=>term+' has '+total+' credits, '+(total-1).toFixed(1)+' over the limit.',
+    alternatives:'Valid plans', position:(i,n)=>'Plan '+i+' of '+n, next:'Next plan', apply:'Apply plan', applied:'Current plan',
+    notice:'This standalone demo uses fictional courses and rules. It does not verify real course offerings or eligibility. Nothing is saved or sent.'
+  }
+};
+
+const initial = [0, 1, 2, 1];
+const terms = [0, 1, 2];
+const available = [[0], terms, [1, 2], [1, 2]];
+let plan = [...initial], language = 'ko', selected = 0;
+
+// Each course contributes half a credit, including the fixed fall completion.
+function check(values) {
+  const credits = terms.map(term => values.filter(value => value === term).length / 2);
+  const unavailable = values.flatMap((term, i) => available[i].includes(term) ? [] : [i]);
+  const excess = credits.findIndex(total => total > 1);
+  const passed = [values[0] < values[1], values[2] <= values[1], !unavailable.length, excess < 0];
+  return { credits, unavailable, excess, passed };
+}
+
+// Only three choices are editable, so all 27 combinations fit in memory.
+const validPlans = [];
+for (const studio of terms) for (const lab of terms) for (const walk of terms) {
+  const candidate = [0, studio, lab, walk];
+  if (check(candidate).passed.every(Boolean)) validPlans.push(candidate);
+}
+
+const one = selector => document.querySelector(selector);
+const all = selector => document.querySelectorAll(selector);
+const lock = '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>';
+function buildBoard() {
+  for (let i=0; i<4; i++) {
+    const row = document.createElement('tr');
+    row.innerHTML = '<th scope="row"><span></span><small></small></th>';
+    for (const term of terms) {
+      const cell = row.insertCell();
+      if (!i) {
+        cell.innerHTML = term === 0 ? '<span class="locked">'+lock+'0.5</span>' : '<span class="empty">–</span>';
+        continue;
+      }
+      cell.innerHTML = '<label><input type="radio" name="course'+i+'" value="'+term+'"><span aria-hidden="true"></span></label>';
+      cell.querySelector('input').addEventListener('change', () => {
+        plan[i]=term;
+        render();
+      });
+    }
+    one('#assignments').append(row);
+  }
+}
+
+function showAlternative(t) {
+  const candidate = validPlans[selected];
+  one('#position').textContent = t.position(selected+1,validPlans.length);
+  one('#suggestion').innerHTML = terms.map(term => {
+    const names = t.names.filter((_, course) => candidate[course] === term);
+    return '<div><strong>'+t.terms[term]+'</strong><p>'+names.join('<br>')+'</p></div>';
+  }).join('');
+  const active = candidate.every((term, i)=>plan[i]===term);
+  one('#apply').textContent = active ? t.applied : t.apply;
+  one('#apply').disabled = active;
+}
+
+function render() {
+  const t = text[language];
+  const { credits, unavailable, excess, passed } = check(plan);
+  document.documentElement.lang = language;
+  document.title = 'UTPlanner · '+t.board;
+  all('[data-copy]').forEach(el => el.textContent = t[el.dataset.copy]);
+  all('[data-lang]').forEach(el => el.setAttribute('aria-pressed',el.dataset.lang===language));
+  all('thead th:not(:first-child)').forEach((el,i) => el.textContent = t.terms[i]);
+  all('tbody tr').forEach((row,i) => {
+    row.querySelector('th span').textContent=t.names[i];
+    row.querySelector('small').textContent=t.hints[i];
+    row.querySelectorAll('input').forEach((input,term) => {
+      input.checked = plan[i] === term;
+      input.setAttribute('aria-label',t.names[i]+' · '+t.terms[term]);
+      input.nextElementSibling.textContent = input.checked ? '0.5' : '+';
+    });
+  });
+  all('tfoot td').forEach((cell,i)=>{
+    const total = credits[i];
+    cell.classList.toggle('over',total>1);
+    cell.innerHTML=total.toFixed(1)+'<span class="bar"><i style="width:'+Math.min(100,total*100)+'%"></i></span>';
+  });
+  const failures = passed.filter(v=>!v).length;
+  const status = one('#badge');
+  status.textContent = failures ? t.failed(failures) : t.valid;
+  status.classList.toggle('ok',!failures);
+  one('#verdict').textContent = failures ? t.problems[passed.indexOf(false)] : t.verdict;
+  const issues = [...t.fail, t.unavailable(unavailable.map(i=>t.names[i])),
+    excess >= 0 ? t.excess(t.terms[excess],credits[excess]) : ''];
+  one('#rules').innerHTML = passed.map((pass,i)=>{
+    const mark = pass ? 'M7 12l3 3 7-7' : 'M12 7v6m0 3v.5';
+    return '<li class="'+(pass?'':'fail')+'"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="'+mark+'"/></svg><div><strong>'+t.rules[i]+'</strong><p>'+(pass?t.ok[i]:issues[i])+'</p></div></li>';
+  }).join('');
+  showAlternative(t);
+}
+
+one('#reset').onclick=()=>{plan=[...initial];selected=0;render()};
+one('#next').onclick=()=>{selected=(selected+1)%validPlans.length;showAlternative(text[language])};
+one('#apply').onclick=()=>{plan=[...validPlans[selected]];render()};
+all('[data-lang]').forEach(button=>button.onclick=()=>{language=button.dataset.lang;render()});
+buildBoard();
+render();
+</script>
+</body>
+</html>
