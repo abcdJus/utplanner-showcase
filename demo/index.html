@@ -117,6 +117,11 @@ footer{padding:20px 0 35px;font-size:13px;color:var(--muted)}
   .actions button{padding:10px}
 }
 @media(forced-colors:active){td label input:checked+span{border:3px solid Highlight}}
+
+.project-links{display:flex;align-items:center;flex-wrap:wrap;gap:4px 22px;border-top:1px solid #c9d3cf;padding:10px 0 24px;font-size:14px;font-weight:650}
+.project-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:4px}
+.project-links a:hover{text-decoration-thickness:2px}
+.project-links a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -164,6 +169,10 @@ footer{padding:20px 0 35px;font-size:13px;color:var(--muted)}
   </section>
 </main>
 <footer class="wrap" data-copy="notice"></footer>
+<div class="wrap project-links" role="navigation" aria-label="Portfolio">
+  <a id="portfolio-link" href="https://minseupkimportfolio.netlify.app/#project-utplanner" rel="noreferrer">← 포트폴리오</a>
+  <a id="project-link" href="https://github.com/abcdJus/utplanner-showcase" rel="noreferrer">GitHub ↗</a>
+</div>
 <noscript>This offline demonstration requires JavaScript.</noscript>
 <script>
 const text = {
@@ -206,7 +215,7 @@ const text = {
 const initial = [0, 1, 2, 1];
 const terms = [0, 1, 2];
 const available = [[0], terms, [1, 2], [1, 2]];
-let plan = [...initial], language = 'ko', selected = 0;
+let plan = [...initial], language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ko', selected = 0;
 
 // Each course contributes half a credit, including the fixed fall completion.
 function check(values) {
@@ -263,6 +272,8 @@ function render() {
   const t = text[language];
   const { credits, unavailable, excess, passed } = check(plan);
   document.documentElement.lang = language;
+  document.getElementById('portfolio-link').textContent = language === 'en' ? '← Portfolio' : '← 포트폴리오';
+  document.getElementById('project-link').href = 'https://github.com/abcdJus/utplanner-showcase' + (language === 'en' ? '/blob/main/README.en.md' : '');
   document.title = 'UTPlanner · '+t.board;
   all('[data-copy]').forEach(el => el.textContent = t[el.dataset.copy]);
   all('[data-lang]').forEach(el => el.setAttribute('aria-pressed',el.dataset.lang===language));

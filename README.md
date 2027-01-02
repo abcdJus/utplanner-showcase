@@ -1,12 +1,14 @@
 ![UTPlanner | 학기별 수강 계획](assets/utplanner.svg)
 
-**한국어** · [English](README.en.md)
+**한국어** · [English](README.en.md) · [포트폴리오](https://minseupkimportfolio.netlify.app/#project-utplanner) · [자동 테스트](https://github.com/abcdJus/utplanner-showcase/actions/workflows/ci.yml)
 
 # UTPlanner
 
 원하는 수업이 겨울에 열려도 선수과목을 언제 이수했는지, 함께 들어야 할 수업이 있는지에 따라 계획이 달라집니다. UTPlanner는 토론토대학교의 여러 캠퍼스에서 개설하는 과목을 학기별로 배치하고, 조건을 충족하는 계획을 비교하는 웹앱입니다.
 
-[가상 과목 4개로 계획 세우기](demo/index.html) · 한국어와 영어를 지원합니다. GitHub에서 코드가 보이면 파일을 내려받아 브라우저로 여세요. 설치나 로그인이 필요 없습니다.
+**[가상 과목 4개로 계획 세우기](https://minseupkimportfolio.netlify.app/demos/utplanner/)**
+
+오프라인에서도 [데모 HTML 파일](demo/index.html) 하나를 내려받아 브라우저에서 열 수 있습니다.
 
 ## 색채 스튜디오를 겨울에 들으려면
 

@@ -1,12 +1,14 @@
 ![UTPlanner | Term-by-term course planning](assets/utplanner.svg)
 
-[한국어](README.md) · **English**
+[한국어](README.md) · **English** · [Portfolio](https://minseupkimportfolio.netlify.app/#project-utplanner) · [Tests](https://github.com/abcdJus/utplanner-showcase/actions/workflows/ci.yml)
 
 # UTPlanner
 
 A course may run in winter and still be out of reach if a required lab comes too late. UTPlanner helps University of Toronto students compare term-by-term plans across campuses while accounting for completed courses, course offerings and credit limits.
 
-[Plan with four fictional courses](demo/index.html) · Available in English and Korean. If GitHub shows the source, download the HTML file and open it in a browser. The demo runs offline without installation or sign-in.
+**[Plan with four fictional courses](https://minseupkimportfolio.netlify.app/demos/utplanner/?lang=en)**
+
+For offline use, download [the standalone HTML file](demo/index.html) and open it in a browser. Use the language switch to select English.
 
 ## Can you take Color studio in winter?
 
